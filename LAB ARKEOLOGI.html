@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Maya Arkeologi: Ekskavasi Situs & Stratigrafi Digital</title>
+  <style>
+    :root {
+      --bg-dark: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --accent-gold: #f59e0b;
+      --accent-blue: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #172554 0%, var(--bg-dark) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Top Bar */
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-gold), #d97706);
+      color: #0f172a;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: var(--accent-gold);
+      color: #0f172a;
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: #fbbf24;
+    }
+
+    .btn-blue {
+      background: var(--accent-blue);
+      color: #0f172a;
+    }
+
+    .btn-blue:hover:not(:disabled) {
+      background: #7dd3fc;
+    }
+
+    .btn-green {
+      background: var(--accent-green);
+      color: #052e16;
+    }
+
+    .btn-green:hover:not(:disabled) {
+      background: #4ade80;
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: #334155;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Briefing Screen */
+    .briefing-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      max-width: 780px;
+      margin: 24px auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .briefing-card h2 {
+      color: var(--accent-gold);
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+
+    .briefing-card p {
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+
+    .mission-box {
+      background: rgba(30, 41, 59, 0.7);
+      border-left: 4px solid var(--accent-blue);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 22px;
+      font-size: 0.9rem;
+    }
+
+    .mission-box ul {
+      padding-left: 18px;
+      margin-top: 6px;
+      color: #cbd5e1;
+    }
+
+    /* Lab Workspace */
+    .hidden {
+      display: none !important;
+    }
+
+    .hud-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .hud-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .hud-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .hud-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--accent-gold);
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--accent-blue);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #090d16;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: crosshair;
+    }
+
+    .tools-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tool-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px;
+      border-radius: 10px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .tool-btn.active {
+      border-color: var(--accent-gold);
+      background: rgba(245, 158, 11, 0.16);
+      box-shadow: 0 0 0 1px var(--accent-gold);
+    }
+
+    .tool-btn span.t-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .tool-btn span.t-desc {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    /* Findings List */
+    .findings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .finding-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .finding-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .tag-pending {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+
+    .tag-done {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+    }
+
+    .log-box {
+      margin-top: 12px;
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 11px 14px;
+      border-radius: 10px;
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent-blue);
+      background: #273549;
+    }
+
+    /* Report Preview & Signature */
+    .report-sheet {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 22px;
+      margin-top: 12px;
+    }
+
+    .kop-surat {
+      border-bottom: 3px double #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .kop-surat h3 {
+      font-size: 1.05rem;
+      letter-spacing: 0.4px;
+    }
+
+    .kop-surat p {
+      font-size: 0.78rem;
+      color: #334155;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+    }
+
+    .meta-table td {
+      padding: 4px 6px;
+      vertical-align: top;
+    }
+
+    .score-summary {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .ttd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 24px;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .ttd-space {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-style: italic;
+      font-size: 0.75rem;
+    }
+
+    .ttd-name {
+      font-weight: 700;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">LAB SEJARAH</div>
+      <div>
+        <h1>Lab Maya Arkeologi: Ekskavasi &amp; Stratigrafi Digital</h1>
+        <small>SMA Negeri 1 Mendo Barat • Fase E (Kelas X)</small>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="btnToggleMusic" class="btn-ghost" type="button">🎵 Musik: Off</button>
+      <button id="btnOpenReport" class="btn-gold" type="button">📄 Laporan &amp; Nilai</button>
+      <button id="btnResetLab" class="btn-ghost" type="button">↺ Ulangi Misi</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Briefing Screen -->
+    <section id="briefingScreen" class="briefing-card">
+      <h2>Misi Ekskavasi Situs &amp; Analisis Stratigrafi</h2>
+      <p>
+        Lakukan penggalian berlapis pada petak situs purbakala, jaga keutuhan artefak,
+        identifikasi lapisan stratigrafi, dan selesaikan kuis analisis sumber sejarah untuk mencapai
+        KKM minimal <strong>75</strong>.
+      </p>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="inputNama">Nama Lengkap Peserta Didik</label>
+          <input type="text" id="inputNama" placeholder="Contoh: Raka Pratama" />
+        </div>
+        <div class="form-group">
+          <label for="inputKelas">Kelas</label>
+          <select id="inputKelas">
+            <option value="X.1">X.1</option>
+            <option value="X.2">X.2</option>
+            <option value="X.3">X.3</option>
+            <option value="X.4">X.4</option>
+            <option value="X.5">X.5</option>
+            <option value="X.6">X.6</option>
+            <option value="X.7">X.7</option>
+            <option value="X.8">X.8</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="inputKelompok">Kelompok / No. Absen</label>
+          <input type="text" id="inputKelompok" placeholder="Contoh: Kelompok 2 / Absen 14" />
+        </div>
+      </div>
+
+      <div class="mission-box">
+        <strong>Tolak Ukur Keberhasilan Misi:</strong>
+        <ul>
+          <li>Menemukan dan memindai seluruh <strong>4 artefak/fosil</strong> pada lapisan stratigrafi yang sesuai.</li>
+          <li>Menjaga rata-rata integritas fisik artefak tetap tinggi (hindari menghantam artefak yang sudah tampak dengan sekop).</li>
+          <li>Menjawab kuis verifikasi &amp; analisis sejarah, lalu mengunduh <strong>Laporan PDF</strong> bertanda tangan guru.</li>
+        </ul>
+      </div>
+
+      <button id="btnStartMission" class="btn-green" type="button" style="width:100%; justify-content:center; padding:12px;">
+        ▶ Mulai Misi Ekskavasi
+      </button>
+    </section>
+
+    <!-- Lab Workspace -->
+    <section id="labScreen" class="hidden">
+      <div class="hud-bar">
+        <div class="hud-item">
+          <div class="hud-label">Peserta Didik</div>
+          <div id="hudStudent" class="hud-value" style="font-size:1rem; color:#f8fafc;">-</div>
+        </div>
+        <div class="hud-item">
+          <div class="hud-label">Temuan Teranalisis</div>
+          <div id="hudFound" class="hud-value">0 / 4</div>
+        </div>
+        <div class="hud-item">
+          <div class="hud-label">Integritas Rata-Rata</div>
+          <div id="hudIntegrity" class="hud-value" style="color:#4ade80;">100%</div>
+        </div>
+        <div class="hud-item">
+          <div class="hud-label">Skor Sementara</div>
+          <div id="hudScore" class="hud-value" style="color:#38bdf8;">0</div>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <!-- Excavation Canvas -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>Petak Galian Stratigrafi (Klik / Seret pada Tanah)</span>
+            <span id="depthIndicator" style="font-size:0.82rem; color:#fbbf24;">Kedalaman: 0 cm</span>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="excavationCanvas" width="760" height="440"></canvas>
+          </div>
+
+          <div class="tools-row">
+            <button class="tool-btn active" data-tool="shovel" type="button">
+              <span class="t-name">⛏️ Sekop Lapangan</span>
+              <span class="t-desc">Cepat membuka tanah atas, berisiko merusak artefak terbuka.</span>
+            </button>
+            <button class="tool-btn" data-tool="brush" type="button">
+              <span class="t-name">🖌️ Kuas Halus</span>
+              <span class="t-desc">Membersihkan sedimen halus di sekitar artefak tanpa merusak.</span>
+            </button>
+            <button class="tool-btn" data-tool="scanner" type="button">
+              <span class="t-name">📡 Pemindai Stratigrafi</span>
+              <span class="t-desc">Memindai artefak yang sudah tersingkap untuk masuk tahap analisis.</span>
+            </button>
+          </div>
+
+          <div id="fieldLog" class="log-box">
+            <div>[Siap] Pilih alat di bawah lalu klik/geser pada petak galian untuk membuka lapisan tanah.</div>
+          </div>
+        </div>
+
+        <!-- Artifacts & Verification -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>Catatan Temuan &amp; Verifikasi</span>
+            <button id="btnFinishQuick" class="btn-blue" type="button" style="padding:5px 10px; font-size:0.78rem;">
+              Selesai &amp; Buka Laporan
+            </button>
+          </div>
+          <div id="findingsList" class="findings-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quiz Modal -->
+  <div id="quizModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="quizTitle" style="color:var(--accent-gold);">Analisis Temuan Artefak</h3>
+        <button id="btnCloseQuiz" class="btn-ghost" type="button" style="padding:5px 10px;">✕</button>
+      </div>
+      <p id="quizContext" style="font-size:0.88rem; color:#cbd5e1; margin-bottom:12px;"></p>
+      <p id="quizQuestion" style="font-weight:700; font-size:0.96rem;"></p>
+      <div id="quizOptions"></div>
+      <div id="quizFeedback" style="margin-top:12px; font-size:0.88rem;"></div>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div id="reportModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:820px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 style="color:var(--accent-gold);">Rekap Hasil Misi &amp; Laporan Praktikum</h3>
+        <div style="display:flex; gap:8px;">
+          <button id="btnDownloadPdf" class="btn-green" type="button">⬇ Unduh File PDF (.pdf)</button>
+          <button id="btnCloseReport" class="btn-ghost" type="button">Tutup</button>
+        </div>
+      </div>
+
+      <div id="reportSheet" class="report-sheet">
+        <div class="kop-surat">
+          <h3>PEMERINTAH PROVINSI KEPULAUAN BANGKA BELITUNG</h3>
+          <h3>SMA NEGERI 1 MENDO BARAT</h3>
+          <p>Jl. Raya Mendo Barat, Kabupaten Bangka • Mata Pelajaran: Sejarah (Fase E)</p>
+        </div>
+
+        <table class="meta-table">
+          <tr>
+            <td style="width:18%;"><strong>Nama Siswa</strong></td>
+            <td style="width:32%;" id="repNama">-</td>
+            <td style="width:20%;"><strong>Kelas / Kelompok</strong></td>
+            <td style="width:30%;" id="repKelas">-</td>
+          </tr>
+          <tr>
+            <td><strong>Tanggal</strong></td>
+            <td id="repTanggal">-</td>
+            <td><strong>Status Misi</strong></td>
+            <td id="repStatus">-</td>
+          </tr>
+        </table>
+
+        <div class="score-summary">
+          <div><strong>Temuan Teranalisis:</strong> <span id="repFound">0/4</span></div>
+          <div><strong>Rata-Rata Integritas:</strong> <span id="repIntegrity">100%</span></div>
+          <div><strong>Nilai Akhir:</strong> <span id="repFinalScore" style="font-weight:800;">0</span> (KKM: 75)</div>
+        </div>
+
+        <div style="font-size:0.84rem; margin-bottom:10px;">
+          <strong>Ringkasan Temuan &amp; Analisis:</strong>
+          <ul id="repFindingsDetail" style="padding-left:18px; margin-top:4px;"></ul>
+        </div>
+
+        <div class="ttd-grid">
+          <div>
+            <p>Mengetahui,</p>
+            <p>Guru Mata Pelajaran Sejarah</p>
+            <div class="ttd-space">[ Tanda Tangan Resmi ]</div>
+            <div class="ttd-name">Heryadi, S.Pd</div>
+            <div>NIP. ........................................</div>
+          </div>
+          <div>
+            <p id="repKotaTanggal">Mendo Barat, 28 November 2026</p>
+            <p>Peserta Didik / Praktikan</p>
+            <div class="ttd-space">[ Tanda Tangan Siswa ]</div>
+            <div id="repTtdSiswa" class="ttd-name">-</div>
+            <div id="repTtdKelas">Kelas -</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ADVENTURE ARCHAEOLOGY PROCEDURAL MUSIC & SFX (WEB AUDIO API)
+    // =========================================================================
+    const AudioEngine = {
+      ctx: null,
+      bgmInterval: null,
+      isMusicOn: false,
+      step: 0,
+
+      ensureCtx() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      playTone(freq, duration, type = "triangle", gainVal = 0.06, delay = 0) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainVal, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+      },
+
+      playDrum(pitch = 95, gainVal = 0.12) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.16);
+
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      },
+
+      playSfx(kind) {
+        this.ensureCtx();
+        if (!this.ctx) return;
+        if (kind === "dig") {
+          this.playDrum(110, 0.08);
+          this.playTone(190, 0.08, "sawtooth", 0.02);
+        } else if (kind === "brush") {
+          this.playTone(520, 0.07, "sine", 0.03);
+        } else if (kind === "scan") {
+          this.playTone(660, 0.12, "triangle", 0.06, 0);
+          this.playTone(880, 0.16, "triangle", 0.06, 0.1);
+        } else if (kind === "damage") {
+          this.playTone(150, 0.2, "sawtooth", 0.07, 0);
+          this.playTone(115, 0.22, "sawtooth", 0.07, 0.08);
+        } else if (kind === "correct") {
+          this.playTone(523.25, 0.14, "triangle", 0.07, 0);
+          this.playTone(659.25, 0.14, "triangle", 0.07, 0.1);
+          this.playTone(783.99, 0.25, "triangle", 0.08, 0.2);
+        } else if (kind === "wrong") {
+          this.playTone(233.08, 0.22, "sawtooth", 0.05, 0);
+        }
+      },
+
+      // D Dorian adventure motif: D4, F4, G4, A4, C5, D5, A4, G4
+      startMusic() {
+        this.ensureCtx();
+        if (this.bgmInterval) clearInterval(this.bgmInterval);
+        this.isMusicOn = true;
+        this.step = 0;
+        updateMusicButton();
+
+        const melody = [
+          293.66, 0, 349.23, 392.00,
+          440.00, 0, 523.25, 587.33,
+          523.25, 440.00, 392.00, 0,
+          349.23, 392.00, 440.00, 293.66
+        ];
+
+        const bassPattern = [
+          146.83, 0, 0, 146.83,
+          130.81, 0, 0, 130.81,
+          174.61, 0, 0, 164.81,
+          146.83, 0, 196.00, 146.83
+        ];
+
+        this.bgmInterval = setInterval(() => {
+          if (!this.isMusicOn || !this.ctx || this.ctx.state !== "running") return;
+          const idx = this.step % melody.length;
+
+          // Subtle adventure percussion pulse
+          if (idx % 4 === 0) {
+            this.playDrum(86, 0.06);
+          } else if (idx % 4 === 2) {
+            this.playTone(740, 0.04, "square", 0.012);
+          }
+
+          const bNote = bassPattern[idx];
+          if (bNote > 0) {
+            this.playTone(bNote, 0.42, "sine", 0.055);
+          }
+
+          const mNote = melody[idx];
+          if (mNote > 0) {
+            this.playTone(mNote, 0.34, "triangle", 0.045);
+          }
+
+          this.step++;
+        }, 340);
+      },
+
+      stopMusic() {
+        this.isMusicOn = false;
+        if (this.bgmInterval) {
+          clearInterval(this.bgmInterval);
+          this.bgmInterval = null;
+        }
+        updateMusicButton();
+      },
+
+      toggleMusic() {
+        if (this.isMusicOn) {
+          this.stopMusic();
+        } else {
+          this.startMusic();
+        }
+      }
+    };
+
+    function updateMusicButton() {
+      const btn = document.getElementById("btnToggleMusic");
+      btn.textContent = AudioEngine.isMusicOn ? "🎵 Musik: Aktif" : "🎵 Musik: Off";
+    }
+
+    // =========================================================================
+    // 2. STRATIGRAPHY & ARTIFACT DATA
+    // =========================================================================
+    const LAYERS = [
+      { name: "Lapisan I: Humus & Sedimen Modern", yStart: 0, yEnd: 95, color: "#4b382a", depth: "0–40 cm" },
+      { name: "Lapisan II: Budaya Klasik / Maritim", yStart: 95, yEnd: 195, color: "#6b4c35", depth: "41–90 cm" },
+      { name: "Lapisan III: Masa Neolitikum", yStart: 195, yEnd: 305, color: "#855836", depth: "91–150 cm" },
+      { name: "Lapisan IV: Pleistosen / Paleolitikum", yStart: 305, yEnd: 440, color: "#5c4033", depth: "151–220+ cm" }
+    ];
+
+    const ARTIFACTS_TEMPLATE = [
+      {
+        id: "gerabah",
+        name: "Fragmen Gerabah Berpola Tali",
+        x: 170,
+        y: 245,
+        radius: 26,
+        layer: "Lapisan III: Masa Neolitikum",
+        integrity: 100,
+        revealed: false,
+        scanned: false,
+        answered: false,
+        correct: false,
+        question: "Berdasarkan hukum superposisi stratigrafi, apa makna ilmiah temuan gerabah di lapisan di atas lapisan Pleistosen?",
+        options: [
+          "Lapisan di atas umumnya terbentuk lebih muda daripada lapisan di bawahnya, menandakan jejak kehidupan pasca-Pleistosen",
+          "Lapisan di atas selalu berusia lebih tua karena terkena tekanan udara atmosfer",
+          "Kedalaman lapisan tanah tidak berkaitan dengan urutan waktu pengendapan"
+        ],
+        answerIndex: 0,
+        explanation: "Hukum superposisi menyatakan bahwa pada urutan lapisan yang tidak terbalik, lapisan atas lebih muda daripada lapisan di bawahnya."
+      },
+      {
+        id: "koin",
+        name: "Keping Logam & Keramik Jalur Niaga",
+        x: 520,
+        y: 145,
+        radius: 24,
+        layer: "Lapisan II: Budaya Klasik / Maritim",
+        integrity: 100,
+        revealed: false,
+        scanned: false,
+        answered: false,
+        correct: false,
+        question: "Dalam kritik sumber sejarah, mengapa arkeolog perlu memadukan temuan benda niaga di Lapisan II dengan catatan tertulis?",
+        options: [
+          "Agar benda temuan dapat diubah menjadi fiksi sejarah yang menarik",
+          "Untuk saling mengonfirmasi (koroborasi) jaringan pelayaran dan interaksi perdagangan antarpulau",
+          "Karena benda artefak tidak memiliki nilai kronologis tanpa catatan kolonial"
+        ],
+        answerIndex: 1,
+        explanation: "Kombinasi sumber benda (arkeologis) dan sumber tertulis memperkuat validitas rekonstruksi sejarah maritim."
+      },
+      {
+        id: "kapak",
+        name: "Kapak Perimbas Batu Tua",
+        x: 290,
+        y: 365,
+        radius: 28,
+        layer: "Lapisan IV: Pleistosen / Paleolitikum",
+        integrity: 100,
+        revealed: false,
+        scanned: false,
+        answered: false,
+        correct: false,
+        question: "Mengapa menggunakan kuas halus sangat dianjurkan saat kapak batu purba mulai tersingkap di Lapisan IV?",
+        options: [
+          "Agar warna batu menjadi lebih mengilap seperti logam baru",
+          "Untuk menghindari retak/gompalnya serpihan pangkasan yang menjadi bukti teknik pembuatan alat",
+          "Karena sekop tidak dapat menembus lapisan tanah liat"
+        ],
+        answerIndex: 1,
+        explanation: "Bekas pangkasan pada alat batu purba adalah bukti teknologi manusia purba yang mudah rusak jika terkena benturan keras."
+      },
+      {
+        id: "fosil",
+        name: "Fosil Gigi Fauna Purba",
+        x: 600,
+        y: 350,
+        radius: 26,
+        layer: "Lapisan IV: Pleistosen / Paleolitikum",
+        integrity: 100,
+        revealed: false,
+        scanned: false,
+        answered: false,
+        correct: false,
+        question: "Apa manfaat temuan fosil fauna purba pada lapisan sedimen bagi rekonstruksi sejarah lingkungan?",
+        options: [
+          "Membantu merekonstruksi kondisi iklim, vegetasi, dan lingkungan purba saat sedimen terendapkan",
+          "Menentukan batas administrasi pemerintahan modern secara langsung",
+          "Menggantikan kebutuhan ekskavasi di seluruh situs lain"
+        ],
+        answerIndex: 0,
+        explanation: "Fosil fauna dan flora memberikan petunjuk paleoekologi mengenai habitat dan iklim masa lalu."
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & CANVAS RENDERING
+    // =========================================================================
+    const state = {
+      student: { name: "", kelas: "X.1", kelompok: "" },
+      tool: "shovel",
+      gridCols: 38,
+      gridRows: 22,
+      dugCells: [],
+      artifacts: [],
+      logs: [],
+      activeQuizId: null
+    };
+
+    const canvas = document.getElementById("excavationCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function initState() {
+      state.dugCells = Array.from({ length: state.gridRows }, () =>
+        Array(state.gridCols).fill(false)
+      );
+      state.artifacts = JSON.parse(JSON.stringify(ARTIFACTS_TEMPLATE));
+      state.logs = ["[Mulai] Petak galian siap. Gunakan Sekop Lapangan untuk membuka lapisan atas."];
+      state.activeQuizId = null;
+      renderAll();
+    }
+
+    function addLog(msg) {
+      state.logs.unshift(msg);
+      if (state.logs.length > 25) state.logs.pop();
+      const box = document.getElementById("fieldLog");
+      box.innerHTML = state.logs.map((l) => `<div>${escapeHtml(l)}</div>`).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function drawLabCanvas() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw stratigraphy layers
+      LAYERS.forEach((layer) => {
+        ctx.fillStyle = layer.color;
+        ctx.fillRect(0, layer.yStart, w, layer.yEnd - layer.yStart);
+
+        ctx.strokeStyle = "rgba(255,255,255,0.16)";
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, layer.yStart);
+        ctx.lineTo(w, layer.yStart);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "rgba(248, 250, 252, 0.72)";
+        ctx.font = "bold 12px Segoe UI, sans-serif";
+        ctx.fillText(`${layer.name} (${layer.depth})`, 12, layer.yStart + 18);
+      });
+
+      // Draw unexcavated topsoil overlay per grid cell
+      const cellW = w / state.gridCols;
+      const cellH = h / state.gridRows;
+
+      for (let r = 0; r < state.gridRows; r++) {
+        for (let c = 0; c < state.gridCols; c++) {
+          if (!state.dugCells[r][c]) {
+            ctx.fillStyle = "rgba(23, 37, 84, 0.84)";
+            ctx.fillRect(c * cellW, r * cellH, cellW + 0.5, cellH + 0.5);
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+            ctx.strokeRect(c * cellW, r * cellH, cellW, cellH);
+          }
+        }
+      }
+
+      // Draw artifacts
+      state.artifacts.forEach((art) => {
+        const col = Math.min(state.gridCols - 1, Math.max(0, Math.floor((art.x / w) * state.gridCols)));
+        const row = Math.min(state.gridRows - 1, Math.max(0, Math.floor((art.y / h) * state.gridRows)));
+        const isDug = state.dugCells[row][col];
+
+        if (isDug || art.revealed) {
+          art.revealed = true;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(art.x, art.y, art.radius, 0, Math.PI * 2);
+          ctx.fillStyle = art.scanned ? "rgba(34, 197, 94, 0.28)" : "rgba(245, 158, 11, 0.28)";
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = art.scanned ? "#4ade80" : "#fbbf24";
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 11px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(art.scanned ? "✓ Terpindai" : "Artefak!", art.x, art.y + 4);
+          ctx.restore();
+        }
+      });
+    }
+
+    function handleDigAt(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const x = (clientX - rect.left) * scaleX;
+      const y = (clientY - rect.top) * scaleY;
+
+      const cmDepth = Math.round((y / canvas.height) * 220);
+      document.getElementById("depthIndicator").textContent = `Kedalaman: ${cmDepth} cm`;
+
+      const cellW = canvas.width / state.gridCols;
+      const cellH = canvas.height / state.gridRows;
+      const centerCol = Math.floor(x / cellW);
+      const centerRow = Math.floor(y / cellH);
+
+      if (state.tool === "shovel") {
+        AudioEngine.playSfx("dig");
+        const radiusCells = 1;
+        for (let r = centerRow - radiusCells; r <= centerRow + radiusCells; r++) {
+          for (let c = centerCol - radiusCells; c <= centerCol + radiusCells; c++) {
+            if (r >= 0 && r < state.gridRows && c >= 0 && c < state.gridCols) {
+              state.dugCells[r][c] = true;
+            }
+          }
+        }
+        // Check if shovel hits a revealed artifact
+        state.artifacts.forEach((art) => {
+          const dist = Math.hypot(x - art.x, y - art.y);
+          if (art.revealed && dist <= art.radius + 10 && !art.scanned) {
+            art.integrity = Math.max(35, art.integrity - 18);
+            AudioEngine.playSfx("damage");
+            addLog(`⚠️ Peringatan: Sekop menyentuh ${art.name}! Integritas turun menjadi ${art.integrity}%. Gunakan Kuas Halus.`);
+          }
+        });
+      } else if (state.tool === "brush") {
+        AudioEngine.playSfx("brush");
+        if (centerRow >= 0 && centerRow < state.gridRows && centerCol >= 0 && centerCol < state.gridCols) {
+          state.dugCells[centerRow][centerCol] = true;
+        }
+        state.artifacts.forEach((art) => {
+          const dist = Math.hypot(x - art.x, y - art.y);
+          if (dist <= art.radius + 18) {
+            art.revealed = true;
+            art.integrity = Math.min(100, art.integrity + 3);
+            addLog(`🖌️ Sedimen halus di sekitar ${art.name} dibersihkan dengan aman.`);
+          }
+        });
+      } else if (state.tool === "scanner") {
+        const hit = state.artifacts.find((art) => {
+          const dist = Math.hypot(x - art.x, y - art.y);
+          return art.revealed && dist <= art.radius + 16;
+        });
+        if (hit) {
+          AudioEngine.playSfx("scan");
+          hit.scanned = true;
+          addLog(`📡 Pemindaian berhasil: ${hit.name} (${hit.layer}). Silakan selesaikan analisis.`);
+          if (!hit.answered) {
+            openQuizModal(hit.id);
+          }
+        } else {
+          addLog("ℹ️ Arahkan Pemindai Stratigrafi ke artefak yang sudah tampak di petak galian.");
+        }
+      }
+
+      renderAll();
+    }
+
+    function calculateMetrics() {
+      const total = state.artifacts.length;
+      const answeredCount = state.artifacts.filter((a) => a.answered).length;
+      const correctCount = state.artifacts.filter((a) => a.correct).length;
+      const avgIntegrity = Math.round(
+        state.artifacts.reduce((acc, a) => acc + a.integrity, 0) / total
+      );
+
+      // Weighted score: 70% accuracy + 30% artifact integrity
+      const quizScore = (correctCount / total) * 70;
+      const integrityScore = (avgIntegrity / 100) * 30;
+      const finalScore = Math.round(quizScore + integrityScore);
+
+      return {
+        total,
+        answeredCount,
+        correctCount,
+        avgIntegrity,
+        finalScore,
+        passed: finalScore >= 75 && answeredCount === total
+      };
+    }
+
+    function renderAll() {
+      drawLabCanvas();
+
+      const m = calculateMetrics();
+      document.getElementById("hudStudent").textContent =
+        `${state.student.name || "Siswa"} (${state.student.kelas})`;
+      document.getElementById("hudFound").textContent = `${m.answeredCount} / ${m.total}`;
+      document.getElementById("hudIntegrity").textContent = `${m.avgIntegrity}%`;
+      document.getElementById("hudScore").textContent = `${m.finalScore}`;
+
+      const listEl = document.getElementById("findingsList");
+      listEl.innerHTML = "";
+
+      state.artifacts.forEach((art, idx) => {
+        const card = document.createElement("div");
+        card.className = "finding-card";
+
+        let statusBadge = `<span class="tag tag-pending">Belum Ditemukan</span>`;
+        if (art.answered) {
+          statusBadge = `<span class="tag tag-done">Selesai Dianalisis</span>`;
+        } else if (art.scanned) {
+          statusBadge = `<span class="tag tag-pending">Siap Dianalisis</span>`;
+        } else if (art.revealed) {
+          statusBadge = `<span class="tag tag-pending">Tersingkap (Pindai)</span>`;
+        }
+
+        card.innerHTML = `
+          <div class="finding-header">
+            <strong>${idx + 1}. ${escapeHtml(art.name)}</strong>
+            ${statusBadge}
+          </div>
+          <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:6px;">
+            ${escapeHtml(art.layer)} • Integritas: <strong>${art.integrity}%</strong>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-blue" type="button" data-analyze="${art.id}" ${!art.scanned ? "disabled" : ""} style="padding:5px 10px; font-size:0.78rem;">
+              ${art.answered ? "Lihat / Ulangi Analisis" : "Buka Analisis"}
+            </button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      listEl.querySelectorAll("[data-analyze]").forEach((btn) => {
+        btn.addEventListener("click", () => openQuizModal(btn.getAttribute("data-analyze")));
+      });
+    }
+
+    // =========================================================================
+    // 4. QUIZ & REPORT MODAL
+    // =========================================================================
+    function openQuizModal(artId) {
+      const art = state.artifacts.find((a) => a.id === artId);
+      if (!art) return;
+      state.activeQuizId = artId;
+
+      document.getElementById("quizTitle").textContent = `Analisis: ${art.name}`;
+      document.getElementById("quizContext").textContent =
+        `Lokasi temuan: ${art.layer} | Integritas fisik: ${art.integrity}%`;
+      document.getElementById("quizQuestion").textContent = art.question;
+
+      const optionsBox = document.getElementById("quizOptions");
+      const feedbackBox = document.getElementById("quizFeedback");
+      feedbackBox.innerHTML = "";
+      optionsBox.innerHTML = "";
+
+      art.options.forEach((optText, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = `${String.fromCharCode(65 + i)}. ${optText}`;
+        btn.addEventListener("click", () => {
+          art.answered = true;
+          if (i === art.answerIndex) {
+            art.correct = true;
+            AudioEngine.playSfx("correct");
+            feedbackBox.innerHTML = `<div style="color:#4ade80; font-weight:700;">✓ Jawaban Tepat!</div><div style="color:#cbd5e1; margin-top:4px;">${escapeHtml(art.explanation)}</div>`;
+          } else {
+            art.correct = false;
+            AudioEngine.playSfx("wrong");
+            feedbackBox.innerHTML = `<div style="color:#f87171; font-weight:700;">✕ Kurang Tepat.</div><div style="color:#cbd5e1; margin-top:4px;">${escapeHtml(art.explanation)}</div>`;
+          }
+          renderAll();
+        });
+        optionsBox.appendChild(btn);
+      });
+
+      document.getElementById("quizModal").classList.remove("hidden");
+    }
+
+    function openReportModal() {
+      document.getElementById("quizModal").classList.add("hidden");
+
+      const m = calculateMetrics();
+      const nama = state.student.name.trim() || "Peserta Didik";
+      const kelas = state.student.kelas || "X.1";
+      const kelompok = state.student.kelompok.trim() || "-";
+      const tglStr = new Date().toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+
+      document.getElementById("repNama").textContent = nama;
+      document.getElementById("repKelas").textContent = `${kelas} (${kelompok})`;
+      document.getElementById("repTanggal").textContent = tglStr;
+      document.getElementById("repStatus").textContent = m.passed
+        ? "LULUS MISI (Tuntas)"
+        : "PERLU PENYEMPURNAAN";
+      document.getElementById("repFound").textContent = `${m.answeredCount}/${m.total}`;
+      document.getElementById("repIntegrity").textContent = `${m.avgIntegrity}%`;
+      document.getElementById("repFinalScore").textContent = `${m.finalScore}`;
+
+      const detailUl = document.getElementById("repFindingsDetail");
+      detailUl.innerHTML = state.artifacts
+        .map(
+          (a) =>
+            `<li><strong>${escapeHtml(a.name)}</strong> (${escapeHtml(a.layer)}) — Integritas: ${a.integrity}% | Analisis: ${
+              a.answered ? (a.correct ? "Benar" : "Perlu Revisi") : "Belum Dijawab"
+            }</li>`
+        )
+        .join("");
+
+      document.getElementById("repKotaTanggal").textContent = `Mendo Barat, ${tglStr}`;
+      document.getElementById("repTtdSiswa").textContent = nama;
+      document.getElementById("repTtdKelas").textContent = `Kelas ${kelas}`;
+
+      document.getElementById("reportModal").classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 5. DIRECT PDF (.pdf) GENERATOR (PURE CLIENT-SIDE BINARY PDF)
+    // =========================================================================
+    function sanitizePdfText(text) {
+      return String(text || "")
+        .replace(/[^\x20-\x7E]/g, (ch) => {
+          const map = {
+            "—": "-",
+            "–": "-",
+            "•": "*",
+            "✓": "[OK]",
+            "✕": "[X]",
+            "“": '"',
+            "”": '"',
+            "‘": "'",
+            "’": "'"
+          };
+          return map[ch] || " ";
+        })
+        .replace(/\\/g, "\\\\")
+        .replace(/\(/g, "\\(")
+        .replace(/\)/g, "\\)");
+    }
+
+    function downloadReportPdf() {
+      const m = calculateMetrics();
+      const nama = state.student.name.trim() || "Peserta Didik";
+      const kelas = state.student.kelas || "X.1";
+      const kelompok = state.student.kelompok.trim() || "-";
+      const tglStr = new Date().toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      const statusText = m.passed ? "LULUS MISI (TUNTAS)" : "PERLU PENYEMPURNAAN";
+
+      const lines = [
+        "SMA NEGERI 1 MENDO BARAT",
+        "LAPORAN PRAKTIKUM LAB MAYA ARKEOLOGI & STRATIGRAFI DIGITAL",
+        "Mata Pelajaran: Sejarah (Fase E) | Guru Mapel: Heryadi, S.Pd",
+        "------------------------------------------------------------------------",
+        `Nama Peserta Didik : ${nama}`,
+        `Kelas / Kelompok   : ${kelas} / ${kelompok}`,
+        `Tanggal Praktikum   : ${tglStr}`,
+        `Temuan Teranalisis : ${m.answeredCount} / ${m.total} artefak`,
+        `Rata-Rata Integritas: ${m.avgIntegrity}%`,
+        `Nilai Akhir (KKM 75): ${m.finalScore}  ->  Status: ${statusText}`,
+        "------------------------------------------------------------------------",
+        "Rincian Temuan & Verifikasi:"
+      ];
+
+      state.artifacts.forEach((a, idx) => {
+        const ver = a.answered ? (a.correct ? "Benar" : "Perlu Revisi") : "Belum Dijawab";
+        lines.push(`${idx + 1}. ${a.name} | Integritas: ${a.integrity}% | Analisis: ${ver}`);
+      });
+
+      lines.push("------------------------------------------------------------------------");
+      lines.push(`Mendo Barat, ${tglStr}`);
+      lines.push(" ");
+      lines.push("Guru Mata Pelajaran Sejarah,                 Peserta Didik,");
+      lines.push(" ");
+      lines.push(" ");
+      lines.push("Heryadi, S.Pd                                 " + nama);
+      lines.push("NIP. ..............................           Kelas " + kelas);
+
+      let streamOps = "BT\n/F1 11 Tf\n45 780 Td\n16 TL\n";
+      lines.forEach((line, idx) => {
+        if (idx === 0 || idx === 1) {
+          streamOps += `/F2 12 Tf\n(${sanitizePdfText(line)}) Tj\n/F1 11 Tf\nT*\n`;
+        } else {
+          streamOps += `(${sanitizePdfText(line)}) Tj\nT*\n`;
+        }
+      });
+      streamOps += "ET\n";
+
+      const objects = [];
+      objects.push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+      objects.push("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+      objects.push(
+        "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n"
+      );
+      objects.push("4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n");
+      objects.push("5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n");
+      objects.push(
+        `6 0 obj\n<< /Length ${streamOps.length} >>\nstream\n${streamOps}endstream\nendobj\n`
+      );
+
+      let pdfContent = "%PDF-1.4\n";
+      const offsets = [0];
+      objects.forEach((obj) => {
+        offsets.push(pdfContent.length);
+        pdfContent += obj;
+      });
+
+      const xrefStart = pdfContent.length;
+      pdfContent += `xref\n0 ${objects.length + 1}\n`;
+      pdfContent += "0000000000 65535 f \n";
+      for (let i = 1; i <= objects.length; i++) {
+        const off = String(offsets[i]).padStart(10, "0");
+        pdfContent += `${off} 00000 n \n`;
+      }
+      pdfContent += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+      const blob = new Blob([pdfContent], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const safeName = nama.replace(/[^a-zA-Z0-9_-]+/g, "_") || "Siswa";
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Laporan_Lab_Arkeologi_${safeName}_${kelas}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // =========================================================================
+    // 6. EVENT BINDINGS
+    // =========================================================================
+    document.getElementById("btnToggleMusic").addEventListener("click", () => {
+      AudioEngine.toggleMusic();
+    });
+
+    document.getElementById("btnOpenReport").addEventListener("click", () => {
+      openReportModal();
+    });
+
+    document.getElementById("btnFinishQuick").addEventListener("click", () => {
+      openReportModal();
+    });
+
+    document.getElementById("btnCloseReport").addEventListener("click", () => {
+      document.getElementById("reportModal").classList.add("hidden");
+    });
+
+    document.getElementById("btnCloseQuiz").addEventListener("click", () => {
+      document.getElementById("quizModal").classList.add("hidden");
+    });
+
+    document.getElementById("btnDownloadPdf").addEventListener("click", () => {
+      downloadReportPdf();
+    });
+
+    document.getElementById("btnStartMission").addEventListener("click", () => {
+      state.student.name = document.getElementById("inputNama").value.trim() || "Peserta Didik";
+      state.student.kelas = document.getElementById("inputKelas").value;
+      state.student.kelompok = document.getElementById("inputKelompok").value.trim() || "Mandiri";
+
+      document.getElementById("briefingScreen").classList.add("hidden");
+      document.getElementById("labScreen").classList.remove("hidden");
+
+      AudioEngine.startMusic();
+      initState();
+    });
+
+    document.getElementById("btnResetLab").addEventListener("click", () => {
+      initState();
+      addLog("↺ Petak galian direset ulang.");
+    });
+
+    document.querySelectorAll(".tool-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tool-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tool = btn.getAttribute("data-tool");
+      });
+    });
+
+    let isPointerDown = false;
+    canvas.addEventListener("pointerdown", (e) => {
+      isPointerDown = true;
+      handleDigAt(e.clientX, e.clientY);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!isPointerDown) return;
+      handleDigAt(e.clientX, e.clientY);
+    });
+    window.addEventListener("pointerup", () => {
+      isPointerDown = false;
+    });
+
+    initState();
+  </script>
+</body>
+</html>
